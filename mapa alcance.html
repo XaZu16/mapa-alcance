@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script>
+        L_NO_TOUCH = false;
+        L_DISABLE_3D = false;
+    </script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+    <!-- Leaflet / plugins -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.6.0/dist/leaflet.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.6.0/dist/leaflet.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.1.0/MarkerCluster.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.1.0/MarkerCluster.Default.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.1.0/leaflet.markercluster.js"></script>
+
+    <!-- Awesome markers -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+
+    <!-- Optional (Bootstrap + jQuery used in your original template) -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css"/>
+    <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js"></script>
+
+    <style>
+        html, body { width: 100%; height: 100%; margin: 0; padding: 0; }
+        #map_5422693d2069a9b8c1efa54045a0ba0e { position: absolute; top:0; bottom:0; right:0; left:0; }
+    </style>
+</head>
+<body>
+    <div id="map_5422693d2069a9b8c1efa54045a0ba0e"></div>
+
+<script>
+    // Inicializar mapa
+    var map = L.map("map_5422693d2069a9b8c1efa54045a0ba0e", {
+        center: [19.4326, -99.1332],
+        zoom: 12,
+        zoomControl: true
+    });
+
+    // Capa base
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: 'Data \u00a9 <a href="http://openstreetmap.org">OpenStreetMap</a> contributors',
+        maxZoom: 18
+    }).addTo(map);
+
+    // Grupo de capas para markers
+    var markersGroup = L.markerClusterGroup();
+
+    // Icono personalizado (AwesomeMarkers) para colonias
+    var colIcon = L.AwesomeMarkers.icon({
+        icon: 'map-marker',
+        prefix: 'fa',
+        markerColor: 'orange',
+        iconColor: 'white'
+    });
+
+    // Lista de colonias solicitadas (con coordenadas aproximadas)
+    var colonias = [
+        // Cuauhtémoc
+        { name: "Centro", alcaldia: "Cuauhtémoc", coords: [19.4326, -99.1332] },
+        { name: "Roma Norte", alcaldia: "Cuauhtémoc", coords: [19.4177, -99.1625] },
+        { name: "Roma Sur", alcaldia: "Cuauhtémoc", coords: [19.4069, -99.1617] },
+        { name: "Condesa", alcaldia: "Cuauhtémoc", coords: [19.4136, -99.1752] },
+        { name: "Juárez", alcaldia: "Cuauhtémoc", coords: [19.4352, -99.1502] },
+        { name: "San Rafael", alcaldia: "Cuauhtémoc", coords: [19.4397, -99.1615] },
+
+        // Benito Juárez
+        { name: "Del Valle", alcaldia: "Benito Juárez", coords: [19.3834, -99.1621] },
+        { name: "Narvarte", alcaldia: "Benito Juárez", coords: [19.3964, -99.1546] },
+        { name: "Nápoles", alcaldia: "Benito Juárez", coords: [19.4005, -99.1783] },
+        { name: "San Pedro de los Pinos", alcaldia: "Benito Juárez", coords: [19.3873, -99.1933] },
+
+        // Miguel Hidalgo
+        { name: "Polanco", alcaldia: "Miguel Hidalgo", coords: [19.4321, -99.1940] },
+        { name: "Tacuba", alcaldia: "Miguel Hidalgo", coords: [19.4570, -99.1902] },
+        { name: "Anáhuac", alcaldia: "Miguel Hidalgo", coords: [19.4451, -99.1792] },
+
+        // Gustavo A. Madero
+        { name: "Vallejo", alcaldia: "Gustavo A. Madero", coords: [19.4797, -99.1514] },
+        { name: "Aragón La Villa", alcaldia: "Gustavo A. Madero", coords: [19.4717, -99.1047] },
+        { name: "Lindavista", alcaldia: "Gustavo A. Madero", coords: [19.4906, -99.1342] },
+
+        // Azcapotzalco
+        { name: "Industrial Vallejo", alcaldia: "Azcapotzalco", coords: [19.4871, -99.1747] },
+        { name: "Clavería", alcaldia: "Azcapotzalco", coords: [19.4710, -99.1884] }
+    ];
+
+    // Añadir marcadores de colonias
+    colonias.forEach(function(c) {
+        var m = L.marker(c.coords, { icon: colIcon });
+        var popupHtml = "<b>" + c.name + "</b><br/><i>" + c.alcaldia + "</i>";
+        m.bindPopup(popupHtml);
+        m.bindTooltip(c.name, { sticky: true });
+        markersGroup.addLayer(m);
+    });
+
+    map.addLayer(markersGroup);
+
+    // ---- Dibujar enmarcado dorado para cada alcaldía ----
+    // Usamos círculos aproximados (si prefieres polígonos exactos podemos agregar GeoJSON)
+    var dorado = "#D4AF37"; // color dorado (hex)
+    var alcaldias = [
+        { name: "Cuauhtémoc", center: [19.4300, -99.1500], radius: 3000 },
+        { name: "Benito Juárez", center: [19.3850, -99.1650], radius: 3500 },
+        { name: "Miguel Hidalgo", center: [19.4350, -99.1850], radius: 4000 },
+        { name: "Gustavo A. Madero", center: [19.4850, -99.1250], radius: 6000 },
+        { name: "Azcapotzalco", center: [19.4760, -99.1700], radius: 5000 }
+    ];
+
+    var alcaldiasLayer = L.layerGroup();
+    alcaldias.forEach(function(a) {
+        var circle = L.circle(a.center, {
+            color: dorado,
+            weight: 3,
+            dashArray: '6,6',
+            fill: false,
+            radius: a.radius
+        }).bindPopup("<b>" + a.name + "</b>");
+        alcaldiasLayer.addLayer(circle);
+
+        // Etiqueta fija (marker invisible con icono pequeño dorado)
+        var labelIcon = L.divIcon({
+            html: '<div style="background:'+dorado+'; color:#000; padding:2px 6px; border-radius:4px; font-size:12px; font-weight:700;">' + a.name + '</div>',
+            className: '',
+            iconSize: [100, 20]
+        });
+        var labelMarker = L.marker(a.center, { icon: labelIcon, interactive: false });
+        alcaldiasLayer.addLayer(labelMarker);
+    });
+
+    alcaldiasLayer.addTo(map);
+
+    // Control de capas (útil para mostrar/ocultar el enmarcado)
+    var overlays = {
+        "Colonias (marcadores)": markersGroup,
+        "Alcaldías (enmarcado dorado)": alcaldiasLayer
+    };
+    L.control.layers(null, overlays, { collapsed: false }).addTo(map);
+
+    // Ajustar vista para que se vean todos los marcadores (bounds)
+    var allCoords = colonias.map(function(c){ return c.coords; });
+    var bounds = L.latLngBounds(allCoords);
+    map.fitBounds(bounds.pad(0.25));
+
+</script>
+</body>
+</html>
